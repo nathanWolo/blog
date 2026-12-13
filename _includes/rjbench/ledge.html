@@ -1,0 +1,102 @@
+<figure class="ledge-demo">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 350" role="img" aria-labelledby="ledge-title ledge-desc">
+  <title id="ledge-title">One ledge, two jumps</title>
+  <desc id="ledge-desc">A little soldier walks up to a ledge. A normal jump falls short. On the second try a cartoon blast sends the soldier up onto the ledge beside a flag.</desc>
+  <defs>
+    <pattern id="ledge-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.1" fill="#866043" opacity=".23"/>
+    </pattern>
+    <path id="ledge-boot" d="M-5 -17H5V-9Q12 -9 11 -2Q11 0 8 0H-4Q-7 0 -6 -4Z"/>
+    <path id="ledge-star" d="M0 -10Q1 -1 8 0Q1 1 0 10Q-1 1 -8 0Q-1 -1 0 -10" fill="#f8b638"/>
+  </defs>
+  <rect width="680" height="350" rx="12" fill="#fff6e3"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <g fill="#fffdf6" stroke="#eadfc7" stroke-width="2">
+      <path d="M52 142q1 -12 16 -13a21 21 0 0 1 41 -4q21 -3 22 17Z"/>
+      <path d="M443 71q0 -9 13 -9a15 15 0 0 1 29 -3q14 -1 16 12Z"/>
+    </g>
+    <g stroke="#423a34" stroke-width="3">
+      <path fill="#f1d4a8" d="M12 301H402V159H668V337H12Z" stroke="none"/>
+      <path fill="url(#ledge-dots)" d="M12 301H402V159H668V337H12Z"/>
+      <path fill="#d69b65" opacity=".48" stroke="none" d="M12 301H402V159H668V175H416V317H12Z"/>
+      <path fill="none" d="M12 301H402V159H668"/>
+      <path d="M599 158V82" stroke-width="4"/>
+      <path d="M600 85Q613 78 626 86T656 85L642 100L654 115Q642 121 625 113T600 113Z" fill="#ef6540"/>
+      <circle cx="599" cy="79" r="5" fill="#ffbf49"/>
+      <path d="M71 300l-5 -9m6 8 3 -13m0 14 7 -6M444 158l-5 -7m6 6 4 -10M629 158l3 -9m0 9 6 -5" stroke="#92764d"/>
+    </g>
+    <g font-family="Segoe UI, sans-serif" font-weight="700" font-size="22" fill="#423a34">
+      <text x="30" y="44">Normal jump<animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="1;1;0;0;1" keyTimes="0;.43;.46;.97;1"/></text>
+      <text x="30" y="44" opacity="0">Rocket jump<animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;.46;.49;.94;1"/></text>
+    </g>
+    <g transform="translate(322 299)" opacity="0">
+      <animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.559;.56;.60;.66;1"/>
+      <g>
+        <animateTransform attributeName="transform" type="scale" dur="8s" repeatCount="indefinite" values="0;0;1;1.18;1.2" keyTimes="0;.559;.585;.66;1"/>
+        <path d="M-58 0l28 -12 -28 -24 42 10 -6 -42 24 33 30 -28 -9 39 35 -10 -25 24 24 10Z" fill="#ff8341"/>
+        <path d="M-38 0l21 -9 -12 -13 21 5 2 -26 13 25 17 -13 -5 23 17 8Z" fill="#ffdc58"/>
+        <path d="M-47 0Q-71 -7 -54 -22Q-40 -31 -32 -14Q-17 -17 -15 0M18 0Q17 -13 31 -12Q35 -30 50 -23Q70 -13 46 0" fill="#fffcf3" stroke="#ca9970" stroke-width="2"/>
+      </g>
+    </g>
+    <!-- Feet are the origin. Each arc samples constant vertical acceleration. -->
+    <g transform="translate(105 301)">
+      <animateTransform attributeName="transform" type="translate" dur="8s" repeatCount="indefinite"
+        keyTimes="0;.04;.21;.25;.265;.28;.295;.31;.325;.34;.355;.37;.56;.575;.59;.605;.62;.635;.65;.665;.68;.695;.71;.725;.74;.755;.77;.785;.80;.815;.83;.96;1"
+        values="105 301;105 301;270 301;270 301;277 275;284 256;291 245;298 241;305 245;312 256;319 275;326 301;326 301;331 269;337 240;344 213;351 190;359 169;368 151;378 136;389 124;401 115;414 109;427 105;441 104;455 106;469 111;483 119;497 130;511 143;524 159;524 159;524 159"/>
+      <animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.025;.935;.97;1"/>
+      <g stroke="#302f35" stroke-width="3">
+        <g fill="#55454a">
+          <g transform="translate(-10 0)">
+            <use href="#ledge-boot">
+              <animateTransform attributeName="transform" type="translate" dur="8s" repeatCount="indefinite" keyTimes="0;.04;.06;.08;.10;.12;.14;.16;.18;.20;.21;.25;.31;.37;.56;.63;.75;.83;1" values="0 0;0 0;10 -6;0 0;-10 0;0 0;10 -6;0 0;-10 0;0 0;0 0;0 0;-6 -6;0 0;0 0;-7 -8;-6 -5;0 0;0 0"/>
+            </use>
+          </g>
+          <g transform="translate(9 0)">
+            <use href="#ledge-boot">
+              <animateTransform attributeName="transform" type="translate" dur="8s" repeatCount="indefinite" keyTimes="0;.04;.06;.08;.10;.12;.14;.16;.18;.20;.21;.25;.31;.37;.56;.63;.75;.83;1" values="0 0;0 0;-10 0;0 0;10 -6;0 0;-10 0;0 0;10 -6;0 0;0 0;0 0;6 -2;0 0;0 0;4 -2;6 -3;0 0;0 0"/>
+            </use>
+          </g>
+        </g>
+        <g>
+          <animateTransform attributeName="transform" type="translate" dur="8s" repeatCount="indefinite" keyTimes="0;.04;.06;.08;.10;.12;.14;.16;.18;.20;.21;.24;.25;.27;.37;.38;.41;.54;.555;.575;.83;.84;.87;1" values="0 0;0 0;0 -3;0 0;0 -3;0 0;0 -3;0 0;0 -3;0 0;0 0;0 6;0 0;0 -2;0 0;0 6;0 0;0 0;0 5;0 -2;0 0;0 6;0 0;0 0"/>
+          <rect x="-29" y="-41" width="22" height="28" rx="6" fill="#ab704a"/>
+          <path d="M-13 -43Q-22 -30 -19 -13Q0 -7 19 -13L14 -42Z" fill="#388f8f"/>
+          <path d="M-10 -41Q-28 -48 -44 -38L-35 -35L-40 -27Q-22 -29 -10 -41Z" fill="#ed643d"/>
+          <path d="M-17 -46Q-2 -39 16 -44L13 -34Q-6 -31 -17 -37Z" fill="#ff8050"/>
+          <g>
+            <animateTransform attributeName="transform" type="rotate" dur="8s" repeatCount="indefinite" values="0 0 -44;-9 0 -44;-9 0 -44;11 0 -44;11 0 -44;-8 0 -44;0 0 -44;0 0 -44" keyTimes="0;.22;.35;.434;.55;.60;.85;1"/>
+            <rect x="-22" y="-81" width="50" height="41" rx="18" fill="#ffd3a4"/>
+            <path d="M-27 -65Q-28 -93 0 -93Q26 -93 29 -68L33 -66Q36 -62 30 -61L-12 -63L-14 -52Q-31 -51 -27 -65Z" fill="#55aaa5"/>
+            <path d="M-18 -75Q-15 -84 -5 -85" fill="none" stroke="#b9e0ce" stroke-width="4"/>
+            <path d="M-12 -63L29 -61" fill="none"/>
+            <circle cx="-17" cy="-60" r="3" fill="#ffc04b" stroke-width="2"/>
+            <path d="M4 -56v5m15 -5v5" stroke-width="4"/>
+            <path d="M9 -48q3 3 6 0" fill="none" stroke-width="2"/>
+            <path d="M-5 -49h4m23 0h2" stroke="#f69478"/>
+          </g>
+          <g transform="translate(4 -26)">
+            <g>
+              <animateTransform attributeName="transform" type="rotate" dur="8s" repeatCount="indefinite" values="-6;-6;91;91;67;-8;-8" keyTimes="0;.465;.525;.56;.59;.72;1"/>
+              <rect x="-14" y="-7" width="43" height="14" rx="4" fill="#525965"/>
+              <rect x="19" y="-10" width="12" height="20" rx="3" fill="#ffac46"/>
+              <path d="M2 -2H13" stroke="#b5cbca"/>
+            </g>
+          </g>
+          <path d="M-15 -30Q-9 -18 0 -25" stroke-width="11" fill="none" stroke="#286c75"/>
+          <circle cx="1" cy="-24" r="6" fill="#fff1d5"/>
+        </g>
+      </g>
+      <g fill="#423a34" font-family="Georgia,serif" font-size="26" font-weight="bold" opacity="0">
+        <animate attributeName="opacity" dur="8s" repeatCount="indefinite" keyTimes="0;.39;.41;.46;.48;1" values="0;0;1;1;0;0"/>
+        <text x="32" y="-85">?</text>
+      </g>
+      <g opacity="0">
+        <animate attributeName="opacity" dur="8s" repeatCount="indefinite" keyTimes="0;.84;.86;.93;.945;1" values="0;0;1;1;0;0"/>
+        <use href="#ledge-star" x="-44" y="-83"/><use href="#ledge-star" x="40" y="-90"/>
+      </g>
+    </g>
+  </g>
+</svg>
+
+    <button type="button" aria-label="Pause jump animation" hidden>Pause</button>
+    </figure>
