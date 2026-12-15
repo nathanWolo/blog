@@ -179,9 +179,7 @@
     }
     const nameW = small ? 116 : 136, right = 26, top = 30, rowH = small ? 20 : 21, bh = small ? 11 : 10;
     const H = top + list.length * rowH + 26;
-    const cnt = document.getElementById("lb-count");
-    if (cnt) cnt.textContent = lbFilter === "all" ? `${list.length} models` : `${list.length} models in ${lbFilter}`;
-    const svg = svgRoot(el, W, H, "Bar chart of verified points per model, with the author baseline at 109");
+    const svg = svgRoot(el, W, H, `Bar chart of verified points per model, with the author baseline at ${D.human.points}`);
     const items = [];
     const max = 120, x0 = nameW, x1 = W - right;
     const X = (v) => x0 + (x1 - x0) * v / max;
@@ -189,8 +187,8 @@
       s("line", { x1: X(v), x2: X(v), y1: top - 4, y2: H - 22, class: v ? "gridline" : "baseline" }, svg);
       txt(svg, X(v), H - 7, v, { class: "tick", "text-anchor": "middle" });
     }
-    s("line", { x1: X(109), x2: X(109), y1: top - 12, y2: H - 22, class: "ref" }, svg);
-    txt(svg, X(109) - 5, top - 15, `${D.human.label}: ${D.human.points}`,
+    s("line", { x1: X(D.human.points), x2: X(D.human.points), y1: top - 12, y2: H - 22, class: "ref" }, svg);
+    txt(svg, X(D.human.points) - 5, top - 15, `${D.human.label}: ${D.human.points}`,
         { class: "reflab", "text-anchor": "end" });
     list.forEach((m, i) => {
       const y = top + i * rowH;
@@ -209,7 +207,7 @@
       bindTip(hit, rows, enter, leave);
       items.push({ hit, rows, enter, leave });
     });
-    keyNav(svg, items, `Bar chart of verified points for ${list.length} models, with the author baseline at 109. Use the up and down arrow keys to read each bar, or open the table below.`);
+    keyNav(svg, items, `Bar chart of verified points for ${list.length} models, with the author baseline at ${D.human.points}. Use the up and down arrow keys to read each bar, or open the table below.`);
   }
   function lbFilters() {
     const box = document.getElementById("lb-filter");
@@ -319,7 +317,164 @@
       .map((m) => [m.name, lbGroup(m), trialCost(m), m.points, usd(m.cpp), m.tokens ?? "–", m.pareto ? "yes" : "no"]),
     [0, 0, 1, 1, 1, 1, 0]);
 
-  const DRAW = { lb: drawLB, pareto: drawPareto };
+  const author = D.human.race ? { ...D.human, name: "Me" } : null;
+  const runners = author ? [author, ...D.models] : D.models;
+  const TOP = runners.slice(0, author ? 9 : 8);
+  const maxPoints = Math.ceil(Math.max(...TOP.map(m => m.points)) / 10) * 10;
+  const raceStyle = i => {
+    const mm = TOP[i];
+    if (mm === author) return { color: css("--ink"), dash: "" };
+    const k = TOP.slice(1, i).filter(x => lbGroup(x) === lbGroup(mm)).length;
+    return { color: lbColor(mm), dash: ["", "7 3", "2 3", "9 3 2 3"][k % 4] };
+  };
+  const topColor = (i) => raceStyle(i).color;
+  const raceName = (n, small) => (small ? n.replace(/^Claude |^Gemini 4 /, "").replace(/^GPT-/, "") : n.replace(/^Claude |^Gemini 4 /, ""));
+  const valueAt = (race, t) => { let v = 0; for (const [m, p] of race) { if (m <= t) v = p; else break; } return v; };
+  // Spread label centres so no two are closer than gap, keeping them inside [lo, hi].
+  function spread(ys, gap, lo, hi) {
+    const ord = ys.map((y, i) => [y, i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const out = ord.map((o) => o[0]);
+    for (let k = 1; k < out.length; k++) out[k] = Math.max(out[k], out[k - 1] + gap);
+    if (out.length && out[out.length - 1] > hi) out[out.length - 1] = hi;
+    for (let k = out.length - 2; k >= 0; k--) out[k] = Math.min(out[k], out[k + 1] - gap);
+    if (out.length && out[0] < lo) { out[0] = lo; for (let k = 1; k < out.length; k++) out[k] = Math.max(out[k], out[k - 1] + gap); }
+    const res = new Array(ys.length);
+    ord.forEach((o, k) => { res[o[1]] = out[k]; });
+    return res;
+  }
+  let raceT = 120, raceUpdate = null, racePlaying = null;
+  function drawRace(el) {
+    if (tooNarrow(el, 260)) return;
+    const W = el.clientWidth, small = W < 560;
+    const leg = h("div", "legend", null, el);
+    TOP.forEach((m, i) => {
+      const sp = h("span", null, null, leg);
+      const st = raceStyle(i);
+      const ls = s("svg", { width: 22, height: 8, "aria-hidden": "true", class: "key" }, sp);
+      s("line", { x1: 1, x2: 21, y1: 4, y2: 4, stroke: st.color, "stroke-width": 2.5, "stroke-dasharray": st.dash || null }, ls);
+      sp.appendChild(document.createTextNode(m.name));
+    });
+    const sp = h("span", null, null, leg); const k = h("i", "line", null, sp); k.style.background = css("--grid");
+    sp.appendChild(document.createTextNode(`the other ${D.models.length - 8} trials`));
+    const H = small ? 300 : 380;
+    const m = { l: 30, r: small ? 98 : 134, t: 14, b: 30 };
+    const X = (t) => m.l + Math.max(0, W - m.l - m.r) * t / 120;
+    const Y = (p) => H - m.b - (H - m.t - m.b) * p / maxPoints;
+    const svg = svgRoot(el, W, H, "Step chart of cumulative points over the 120 minutes of each trial");
+    for (let p = 0; p <= maxPoints; p += 10) {
+      s("line", { x1: m.l, x2: W - m.r, y1: Y(p), y2: Y(p), class: p ? "gridline" : "baseline" }, svg);
+      txt(svg, m.l - 6, Y(p) + 3.5, p, { class: "tick", "text-anchor": "end" });
+    }
+    for (let t = 0; t <= 120; t += small ? 30 : 15) txt(svg, X(t), H - 10, t + (t === 120 ? " min" : ""), { class: "tick", "text-anchor": "middle" });
+    const cid = "race-clip";
+    const clip = s("rect", { x: 0, y: 0, width: X(raceT) + 1, height: H }, s("clipPath", { id: cid }, s("defs", {}, svg)));
+    const lines = s("g", { "clip-path": `url(#${cid})` }, svg);
+    const path = (race) => {
+      let d = `M${X(0)},${Y(0)}`;
+      for (const [t, p] of race) d += `H${X(t)}V${Y(p)}`;
+      return d + `H${X(120)}`;
+    };
+    D.models.slice(8).forEach((mm) => s("path", { d: path(mm.race), fill: "none", stroke: css("--grid"), "stroke-width": 1.25, "stroke-linejoin": "round" }, lines));
+    const paths = [];
+    TOP.slice().reverse().forEach((mm) => {
+      const i = TOP.indexOf(mm), st = raceStyle(i);
+      paths[i] = s("path", { d: path(mm.race), fill: "none", stroke: st.color, "stroke-width": mm === author ? 3 : 2, "stroke-linejoin": "round",
+                              "stroke-linecap": st.dash ? "butt" : "round", "stroke-dasharray": st.dash || null }, lines);
+    });
+    const cursor = s("line", { y1: m.t, y2: H - m.b, stroke: css("--ink2"), "stroke-width": 1 }, svg);
+    const leaders = TOP.map(() => s("line", { stroke: css("--ink3"), "stroke-width": 0.75, visibility: "hidden" }, svg));
+    const dots = TOP.map((mm, i) => s("circle", { r: 4, fill: topColor(i), stroke: css("--surface"), "stroke-width": 2 }, svg));
+    const labs = TOP.map((mm, i) => txt(svg, 0, 0, "", { class: "lab", style: `font-weight:600;fill:${topColor(i)}` + (small ? ";font-size:11px" : "") }));
+    const hover = s("line", { y1: m.t, y2: H - m.b, stroke: css("--ink3"), "stroke-width": 1, visibility: "hidden" }, svg);
+    raceUpdate = (t) => {
+      clip.setAttribute("width", X(t) + 1);
+      cursor.setAttribute("x1", X(t)); cursor.setAttribute("x2", X(t));
+      const vals = TOP.map((mm) => valueAt(mm.race, t));
+      TOP.forEach((mm, i) => { dots[i].setAttribute("cx", X(t)); dots[i].setAttribute("cy", Y(vals[i])); });
+      // At the end every line is labelled; during play, the top three at the current minute.
+      const end = t >= 119.99;
+      const shown = end ? TOP.map((_, i) => i)
+        : TOP.map((_, i) => i).sort((a, b) => vals[b] - vals[a] || a - b).slice(0, 3);
+      if (author && !shown.includes(0)) shown.push(0);
+      const ys = spread(shown.map((i) => Y(vals[i])), small ? 12 : 13, m.t + 4, H - m.b - 2);
+      TOP.forEach((mm, i) => { labs[i].setAttribute("visibility", "hidden"); leaders[i].setAttribute("visibility", "hidden"); });
+      shown.forEach((i, k) => {
+        const lx = X(t) + 10, ly = ys[k];
+        labs[i].setAttribute("x", lx); labs[i].setAttribute("y", ly + 4);
+        labs[i].textContent = `${raceName(TOP[i].name, small)} ${vals[i]}`;
+        labs[i].setAttribute("visibility", "visible");
+        if (Math.abs(ly - Y(vals[i])) > 3) {
+          leaders[i].setAttribute("x1", X(t) + 4); leaders[i].setAttribute("y1", Y(vals[i]));
+          leaders[i].setAttribute("x2", lx - 2); leaders[i].setAttribute("y2", ly);
+          leaders[i].setAttribute("visibility", "visible");
+        }
+      });
+      const out = document.getElementById("race-out");
+      if (out) out.value = (Math.round(t * 2) / 2).toFixed(t % 1 ? 1 : 0) + " min";
+    };
+    raceUpdate(raceT);
+    const ov = s("rect", { x: m.l, y: m.t, width: Math.max(0, W - m.l - m.r), height: H - m.t - m.b, fill: "transparent" }, svg);
+    const rowsAt = (t) => {
+      const rows = [{ cls: "tn", t: `Minute ${t.toFixed(0)}` }];
+      TOP.map((mm, i) => ({ mm, i, v: valueAt(mm.race, t) })).sort((a, b) => b.v - a.v || a.i - b.i)
+        .forEach(({ mm, i, v }) => rows.push({ cls: "tr", key: topColor(i), b: v, t: mm.name }));
+      const rest = Math.max(...D.models.slice(8).map((mm) => valueAt(mm.race, t)));
+      rows.push({ cls: "tm", t: `Best of the other ${D.models.length - 8}: ${rest}` });
+      return rows;
+    };
+    const showAt = (t, cx, cy) => {
+      hover.setAttribute("x1", X(t)); hover.setAttribute("x2", X(t)); hover.setAttribute("visibility", "visible");
+      showTip(rowsAt(t), cx, cy);
+    };
+    ov.addEventListener("pointermove", (e) => {
+      const r = svg.getBoundingClientRect();
+      const sx = (e.clientX - r.left) * W / r.width;
+      const t = Math.max(0, Math.min(120, (sx - m.l) / Math.max(1, W - m.l - m.r) * 120));
+      showAt(t, e.clientX, e.clientY);
+    });
+    ov.addEventListener("pointerleave", () => { hover.setAttribute("visibility", "hidden"); hideTip(); });
+    // Keyboard: the chart is one tab stop; left and right move a reading cursor by a minute (shift: ten).
+    svg.setAttribute("tabindex", 0);
+    svg.setAttribute("role", "group");
+    svg.setAttribute("aria-label", "Step chart of cumulative points over the 120 minutes. Use the left and right arrow keys to read each highlighted line at a minute, or open the table below.");
+    const cap = el.closest("figure").querySelector("figcaption");
+    if (cap) { cap.id = cap.id || "fig-race-cap"; svg.setAttribute("aria-describedby", cap.id); }
+    let kt = null;
+    svg.addEventListener("keydown", (e) => {
+      const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: 1, ArrowDown: -1 }[e.key];
+      if (e.key === "Home" || e.key === "End") kt = e.key === "Home" ? 0 : 120;
+      else if (d == null) return;
+      else kt = Math.max(0, Math.min(120, (kt == null ? Math.min(raceT, 120) : kt) + d * (e.shiftKey ? 10 : 1)));
+      e.preventDefault();
+      const r = svg.getBoundingClientRect();
+      showAt(kt, r.left + X(kt) * r.width / W, r.top + 30);
+    });
+    svg.addEventListener("blur", () => { kt = null; hover.setAttribute("visibility", "hidden"); hideTip(); });
+  }
+  function raceControls() {
+    const range = document.getElementById("race-t"), play = document.getElementById("race-play");
+    if (!range || !play) return;
+    range.addEventListener("input", () => { stopRace(); raceT = +range.value; raceUpdate && raceUpdate(raceT); });
+    play.addEventListener("click", () => {
+      if (racePlaying) { stopRace(); return; }
+      if (raceT >= 120) raceT = 0;
+      play.textContent = "Pause";
+      let last = performance.now();
+      const step = (now) => {
+        raceT = Math.min(120, raceT + (now - last) / 1000 * 10); // 10 trial minutes per second
+        last = now;
+        range.value = raceT;
+        raceUpdate && raceUpdate(raceT);
+        if (raceT < 120) racePlaying = requestAnimationFrame(step); else stopRace();
+      };
+      racePlaying = requestAnimationFrame(step);
+    });
+    function stopRace() { if (racePlaying) cancelAnimationFrame(racePlaying); racePlaying = null; play.textContent = "Play"; }
+  }
+  TABLES.race = () => table(["Runner", "10 min", "30 min", "60 min", "90 min", "120 min"],
+    runners.map((m) => [m.name].concat([10, 30, 60, 90, 120].map((t) => valueAt(m.race, t)))), [0, 1, 1, 1, 1, 1]);
+
+  const DRAW = { race: drawRace, lb: drawLB, pareto: drawPareto };
   const widths = {};
   function redraw(id) {
     const el = document.getElementById(id);
@@ -330,6 +485,7 @@
   }
   function redrawAll() { Object.keys(DRAW).forEach(redraw); }
   lbFilters();
+  raceControls();
   redrawAll();
   const ro = new ResizeObserver((entries) => {
     for (const e of entries) {

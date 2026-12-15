@@ -24,33 +24,6 @@
 
 
 ;(() => {
-  const attempt = document.getElementById('attempt');
-  if (!attempt) return;
-  const bars = [...document.querySelectorAll('.batch .bars i')];
-  const outcome = document.getElementById('outcome');
-  const params = document.getElementById('params');
-  function select(n) {
-    attempt.value = n;
-    const {detail, result} = bars[n - 1].dataset;
-    bars.forEach((bar, i) => bar.classList.toggle('selected', i === n - 1));
-    outcome.textContent = '#' + n + ' · ' + result;
-    params.textContent = detail;
-    attempt.setAttribute('aria-valuetext', 'Attempt ' + n + '. ' + result + '. ' + detail);
-  }
-  attempt.oninput = () => select(attempt.valueAsNumber);
-  document.querySelectorAll('.batch [data-pick]').forEach(b => {
-    b.onclick = () => select(Number(b.dataset.pick));
-  });
-  const plot = document.querySelector('.batch .bars');
-  plot.onclick = e => {
-    const rect = plot.getBoundingClientRect();
-    select(Math.max(1, Math.min(bars.length, 1 + Math.floor((e.clientX - rect.left) / rect.width * bars.length))));
-  };
-  select(attempt.valueAsNumber);
-})();
-
-
-;(() => {
   for (const reel of document.querySelectorAll(".completion-reel")) {
     const video = reel.querySelector("video");
     const menu = reel.querySelector("select");

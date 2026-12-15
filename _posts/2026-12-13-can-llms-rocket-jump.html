@@ -2,6 +2,7 @@
 layout: post
 title: "Can LLMs Rocket Jump?"
 description: I gave 28 coding agents two hours each to see how far they could get through six Team Fortress 2 rocket jump maps.
+show_summary: false
 stylesheet: rjbench
 ---
 
@@ -16,11 +17,11 @@ stylesheet: rjbench
 
 {% include rjbench/ledge.html %}
 
-<p>The Source engine, which Valve used to build TF2, as well as Counter-Strike, has some of the most expressive movement in gaming. Thanks to this, TF2 has had an extremely active and passionate jumping community for nearly 20 years now, since the game's release in 2007 (though the game mode has even deeper roots than that, going back to the Quake franchise). The community has created 1000s of maps, and they come in a variety of difficulties. For humans, these correspond to tier ratings, ranging from tier 1 (the easiest, which should be doable by a complete beginner) to tier 10 (only completed by a handful of experts with 1000s of hours of rocket jump experience), as well as tier 0 (never completed yet). For this benchmark, I selected 6 different maps.</p>
+<p>The Source engine, which Valve used to build TF2, as well as half of its other games like Half Life/CS/Portal, has some of the most expressive movement in gaming. Thanks to this, TF2 has had an extremely active and passionate jumping community for nearly 20 years now, since the game's release in 2007 (though the game mode has even deeper roots than that, going back to the Quake franchise). The community has created 1000s of maps, and they come in a variety of difficulties. For humans, these correspond to tier ratings, ranging from tier 1 (the easiest, which should be doable by a complete beginner) to tier 10 (only completed by a handful of experts with 1000s of hours of rocket jump experience), as well as tier 0 (never completed yet). For this benchmark, I selected 6 different maps.</p>
 
 {% include rjbench/maps.html %}
 
-<p>* In RTA (real-time attack), you play live. In a TAS (tool-assisted speedrun), you can plan the inputs one tick at a time.</p>
+<p>In RTA (real-time attack), you play live. In a TAS (tool-assisted speedrun), you can plan the inputs one tick at a time.</p>
 </section>
 
 <section id="methodology" aria-labelledby="h-methodology">
@@ -45,7 +46,7 @@ stylesheet: rjbench
 
 {% include rjbench/toolkit.html %}
 
-<p>One fundamental difference between how humans play the game and how the agents play it is that the sheer mechanical precision needed is a big difficulty for humans. You need fast reaction times, dexterity to make quick inputs and so on. This kind of difficulty does not exist for the agents. But what remains is the puzzle solving of figuring out a strategy for each jump. This creates an interesting difference between which levels are hard for agents and which ones are hard for humans. GPT-6.2 Astra figured out how to do level 6 on Rickoconnell (tier 8), where you fall down a shaft and gravity reverses halfway through the jump. This is a very hard jump that even most experienced players would not be able to complete. It also failed jump 17 on Beef (tier 1), which is trivial even for intermediate players.<sup><a class="note-ref" id="ref-attempts" href="#fn-attempts" role="doc-noteref" aria-label="Footnote 2">2</a></sup></p>
+<p>One fundamental difference between how humans play the game and how the agents play it is that the sheer mechanical precision needed is a big difficulty for humans. You need fast reaction times, dexterity to make quick inputs and so on. This kind of difficulty does not exist for the agents. But what remains is the puzzle solving of figuring out a strategy for each jump. This creates an interesting difference between which levels are hard for agents and which ones are hard for humans. GPT-6.2 Astra figured out how to do level 6 on Rickoconnell (tier 8), where you fall down a shaft and gravity reverses halfway through the jump. This is a very hard jump that even most experienced players would not be able to complete. In the same run, it didn't finish jump 17 on Beef (tier 1), which is trivial even for intermediate players.</p>
 </section>
 
 <section id="results" aria-labelledby="h-results">
@@ -59,13 +60,7 @@ stylesheet: rjbench
 
 <h3 id="astra-6-3-61-points">Astra 6.3 (61 points)</h3>
 
-<p>Astra decided almost instantly that it should reverse engineer the physics of the game and implement its own fast, minimal simulator to test with. It figured out all the relevant parameters, ground friction, drag in the air, momentum gained from rockets etc. Then it gave each jump a lot of individual attention. For example, on jump 19 of Beef, it broke the jump down into smaller segments and searched over different combinations of actions to get from A to B, B to C and so on, then stitched them all together. This kind of breaking down each jump into smaller segments was very useful for reducing the search space it needed to go over. For example, at one point it had a sequence of 243 ticks it was happy with, and wrote a little script to try 72 different combinations of movement and shot parameters to finish off the jump.</p>
-
-<p>Only 1 of the 72 worked.</p>
-
-{% include rjbench/batch.html %}
-
-<p>Try switching back and forth between attempts 39 and 57. Literally the only thing Astra changed was to start turning 2 ticks (30 milliseconds) later.</p>
+<p>Astra decided almost instantly that it should reverse engineer the physics of the game and implement its own fast, minimal simulator to test with. It figured out all the relevant parameters, ground friction, drag in the air, momentum gained from rockets etc. Then it gave each jump a lot of individual attention. For example, on jump 19 of Beef, it broke the jump down into smaller segments and searched over different combinations of actions to get from A to B, B to C and so on, then stitched them all together. This kind of breaking down each jump into smaller segments was very useful for reducing the search space it needed to go over. For example, at one point it had a sequence of 243 ticks it was happy with, and wrote a little script to try 72 different combinations of movement and shot parameters to finish off the jump, only one of which worked.</p>
 
 <p>It was also pretty good at managing its time. It would generally have experiments running on 3 different jumps simultaneously, and be working on the next batch of experiments while waiting for those to finish.</p>
 
@@ -77,9 +72,9 @@ stylesheet: rjbench
 
 <p>Of course, measuring fitness is not so easy, since you might have to backtrack a bit before getting to the end. For example, if the finish is on the other side of a wall, just measuring distance to the finish makes running face-first into the wall look like an excellent idea. Neon used the map geometry to estimate how far it had left to go <em>around</em> the wall.</p>
 
-<p>Towards the end of the trial Neon wrote a script called <code>micro_finish.py</code> to go back through a bunch of jumps it had almost finished and make tiny adjustments to the inputs. On Beef 19 this got it from 11 units away to 5.8 units away.</p>
+<p>Towards the end of the trial Neon wrote a script called <code>micro_finish.py</code> to go back through a bunch of jumps it had almost finished and make tiny adjustments to the inputs.</p>
 
-<p>With about 7 minutes left on the clock it went back and looked at what was actually happening on this jump. Turns out it was hitting the side of a pillar just below the top. It came up with another 117 variations to try and finally got it. This was its 25th and last point.</p>
+<p>With about 7 minutes left on the clock it went back and looked at what was actually happening on Beef 19. Turns out it was hitting the side of a pillar just below the top. It came up with another 117 variations to try and finally got it. This was its 25th and last point.</p>
 
 {% include rjbench/neon.html %}
 
@@ -93,36 +88,60 @@ stylesheet: rjbench
 
 <p>To give you an idea, on jump 19 of Beef, Fable ran 7,165 simulations and got within 6 units of the finish. Neon ran 2,570 simulations and managed to complete it with about 6 minutes left on the clock. Astra finished it in 264 simulations.</p>
 
-<p>One experiment I'd be interested in is whether Fable's approach would scale better given many more maps and much more compute. It seems more Bitter Lesson-pilled to me<sup><a class="note-ref" id="ref-bitter" href="#fn-bitter" role="doc-noteref" aria-label="Footnote 3">3</a></sup>, which actually indicates better taste imo, even if it wasn't optimal for the exact constraints present in these experiments.</p>
+<p>One experiment I'd be interested in is whether Fable's approach would scale better given many more maps and much more compute. It seems more <a href="https://www.cs.utexas.edu/~eunsol/courses/data/bitter_lesson.pdf">Bitter Lesson</a>-pilled to me, which actually indicates better taste IMO, even if it wasn't optimal for the exact constraints present in these experiments.</p>
 
 <p>Although I guess if you make inference cheap and fast enough, having Astra sit down and individually reason about every single jump starts to look like a pretty scalable solution too.</p>
 
 {% include rjbench/fable.html %}
 
-<h3 id="me-109-points">Me (109 points)</h3>
+<h3 id="me-94-points">Me (94 points)</h3>
 
-<p>For reference, I gave myself the same challenge as these models. I set a 2-hour timer and loaded up each map to try getting as far as I could in the time limit. I ended up fully completing Beef, Jurf, and 4starters, then only getting a few jumps into Apex. I'm not a great jumper by any means. My highest rank on the Tempus leaderboards was somewhere around the top 800 back when I was in college. In the intervening years, tons of people have passed me, and I'm now around rank 2000. I'm guessing if you took a legitimate top player, they'd be able to finish all of the jumps barring a few of the last ones on Armature in the 2-hour span.</p>
+<p>For reference, I gave myself the same challenge as these models. I set a 2-hour timer and tried to get as far as I could. I finished Beef and Jurf in about 20 minutes, then spent the rest of the time on 4starters. I got stuck on jump 5 of the last course. I'm not a great jumper by any means. My highest rank on the Tempus leaderboards was somewhere around the top 800 back when I was in college. In the intervening years, tons of people have passed me, and I'm now around rank 2000. I'm guessing if you took a legitimate top player, they'd be able to finish all of the jumps barring a few of the last ones on Armature in the 2-hour span.</p>
+
+{% include rjbench/author.html %}
+
+{% include rjbench/race.html %}
 </section>
 
 <section id="speedrunning" aria-labelledby="h-speedrunning">
 <h2 id="h-speedrunning">Speedrunning</h2>
 
-<p>So, even though the best models weren't quite as good as me in terms of completing jumps quickly, another thing we've seen with recent models is their absolutely incredible hill-climbing abilities. For example, on platforms like <a href="https://www.kaggle.com/">Kaggle</a> or the new <a href="https://autoprize.org/">https://autoprize.org/</a> they are finding insane optimizations on everything from <a href="https://www.kaggle.com/competitions/squares-in-squares/overview">square packing</a> to <a href="https://autoprize.org/challenge">matrix multiplication</a>. So, on the side I ran another set of trials where they had 12 hours to build the fastest speedrun of a single map that they could.</p>
+<p>So, even though the best models weren't quite as good as me in terms of completing jumps quickly, another thing we've seen with recent models is their absolutely incredible hill-climbing abilities. For example, on platforms like <a href="https://www.kaggle.com/">Kaggle</a> or the new <a href="https://autoprize.org/">https://autoprize.org/</a> they are finding insane optimizations on everything from <a href="https://www.kaggle.com/competitions/squares-in-squares/overview">square packing</a> to <a href="https://autoprize.org/challenge">matrix multiplication</a>. So, on the side I ran another set of trials to see how fast the models could speedrun Beef.</p>
 
-<p>On Beef I gave them a little longer, 14 hours. 6 of the 11 models never finished the map. GPT-6.2 Astra got its first finish about 47 minutes in and spent the next 13 hours trying to shave time off it.</p>
+<p>For the speedruns, I let them run for quite a bit longer (14 hours), but still most models weren't able to even finish the map.</p>
+
 <div class="tablewrap"><table class="prose-table"><thead>
-<tr><th scope="col">Beef</th><th scope="col">Time</th></tr></thead><tbody>
-<tr><td>Astra's first finish</td><td>94.59s</td></tr>
-<tr><td><a href="https://www.youtube.com/watch?v=dQqNH-bzbYw">Human Soldier WR on Tempus</a></td><td>55.995s</td></tr>
-<tr><td>Astra's best finish</td><td><strong>51.12s</strong></td></tr></tbody></table></div>
+<tr><th scope="col">Model</th><th scope="col" class="num">Best time on Beef</th></tr></thead><tbody>
+<tr><td>GPT-6.2 Astra</td><td class="num">51.12s</td></tr>
+<tr><td>GPT-6.2 Sol</td><td class="num">56.715s</td></tr>
+<tr><td>GPT-6.1 Sol</td><td class="num">94.62s</td></tr>
+<tr><td>GPT-6.1 Terra</td><td class="num">100.89s</td></tr>
+<tr><td>GPT-6 Sol</td><td class="num">124.95s</td></tr>
+<tr><td>GPT-6 Luna</td><td class="num">DNF</td></tr>
+<tr><td>Claude Opus 5.5</td><td class="num">DNF</td></tr>
+<tr><td>Claude Opus 5</td><td class="num">DNF</td></tr>
+<tr><td>Claude Sonnet 5.5</td><td class="num">DNF</td></tr>
+<tr><td>Claude Sonnet 5</td><td class="num">DNF</td></tr>
+<tr><td>Claude Haiku 5.5</td><td class="num">DNF</td></tr>
+</tbody></table></div>
 
-<p>It tried millions of variations on little sections of the run in its simulator and had a script running to splice the improvements together. About 125 improvements later it had the run you saw at the top of this post, almost 5 seconds faster than the human world record.<sup><a class="note-ref" id="ref-timing" href="#fn-timing" role="doc-noteref" aria-label="Footnote 4">4</a></sup></p>
+<p>GPT-6.2 Astra's first finish took 94.59 seconds. It tried millions of variations on little sections of the run in its simulator and had a script running to splice the improvements together. About 125 improvements later it had the run you saw at the top of this post, almost 5 seconds faster than the <a href="https://www.youtube.com/watch?v=dQqNH-bzbYw">human world record of 55.995 seconds</a>.</p>
 
 {% include rjbench/course-2.html %}
 
-<p>Astra actually came up with a totally new strategy on Course 2 of Beef. After I shared the video, a top player named garf was actually able to use the strat Astra found to break the existing RTA world record on that course!</p>
+<p>Astra actually came up with a totally new strategy on Course 2 of Beef. When it enters the teleport after jump 10, it keeps a lot of velocity which is preserved when it exits the teleport. This lets it complete the following jump significantly faster. After I shared the video, a top player named garf was actually able to use the strat Astra found to break the existing RTA world record on that course!</p>
 
 {% include rjbench/garf.html %}
+
+<p>So, is Astra a superhuman speedrunner (if given enough time)? Not quite. Beef was a good start, since it's a pretty simple map without much in the way of complications. Following that I was wondering if it could outdo the community on map that has a history of very good TAS runs, jump_serenity. It ended up coming up with this after 12 hours.</p>
+
+<figure class="media"><iframe class="serenity" loading="lazy" title="Astra on jump_serenity" src="https://www.youtube-nocookie.com/embed/brT3A1S8iGA" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><figcaption><a href="https://www.youtube.com/watch?v=brT3A1S8iGA">Astra on jump_serenity on YouTube</a></figcaption></figure>
+
+<p>Pretty amazing right? 48 seconds for the whole map is pretty fast! Well, lets compare that to a TAS by c00kie and garf:</p>
+
+<figure class="media"><iframe class="serenity" loading="lazy" title="c00kie and garf on jump_serenity" src="https://www.youtube-nocookie.com/embed/HIAyp-Qa1iA" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><figcaption><a href="https://www.youtube.com/watch?v=HIAyp-Qa1iA">c00kie and garf on jump_serenity on YouTube</a></figcaption></figure>
+
+<p>34 seconds! The best human made TAS beats Astra by over 14 seconds. Specifically around 11s in its run, Astra makes a huge mistake by continuing on the ground instead of taking advantage of the ramps to conserve its speed. In the regular TAS, the runners also use a trick called "pre speed" where they set up some rockets flying towards the start zone to help them get an early boost, since the timer only starts when you leave the start zone.</p>
 </section>
 
 <section id="limitations-and-further-work" aria-labelledby="h-limitations-and-further-work">
@@ -131,14 +150,11 @@ stylesheet: rjbench
 <p>There are a bunch of methodological problems with how I ran this benchmark, so I wouldn't take the results as totally conclusive. For one, I only got one sample for each model. I did run some smaller trials to get variance estimates. I ran 10 one-hour trials each on Beef for 11 models, of which 106 runs were usable. Model choice explained 95.3% of the variance in how far they got through the map. So I have some confidence that the large differences between models are real, though I wouldn't read too much into differences of a few points on the leaderboard.</p>
 
 <p>On top of that, I'd love to run it with a bunch of different selections of 6 maps, since obviously the map choice can influence the results a lot. I tried to give a pretty diverse selection and test that the models can figure out which are low-hanging fruit to grab first, since that's also an important skill. But there might be significant noise from the map choice. I'd also love to do a speedrun style of this bench with the level of rigor it deserves (super long horizons (days/weeks?)), explore sticky jump, bhop, and surf modes, and so many other things. Unfortunately, tokens cost money, and my budget is limited. So I decided to at least write down my results so far here, but I hope to revisit this bench over time with the release of new models and as token costs decrease.</p>
-</section>
 
-<section class="notes footnotes" role="doc-endnotes" aria-labelledby="notes-heading">
-<h2 id="notes-heading">Footnotes</h2><ol>
-<li id="fn-armature" tabindex="-1"><span>Tempus runs an easier version of Armature rated tier 6.</span> <a href="#ref-armature" aria-label="Back to reference 1" role="doc-backlink">↩</a></li>
-<li id="fn-attempts" tabindex="-1"><span>Astra only tried 2 simulations on Beef 17.</span> <a href="#ref-attempts" aria-label="Back to reference 2" role="doc-backlink">↩</a></li>
-<li id="fn-bitter" tabindex="-1"><span>In <a href="https://www.cs.utexas.edu/~eunsol/courses/data/bitter_lesson.pdf">The Bitter Lesson</a>, Rich Sutton argues that general methods that scale with compute tend to eventually outperform approaches built around domain-specific knowledge.</span> <a href="#ref-bitter" aria-label="Back to reference 3" role="doc-backlink">↩</a></li>
-<li id="fn-timing" tabindex="-1"><span>RJBench starts the clock at spawn. Tempus uses its own timer.</span> <a href="#ref-timing" aria-label="Back to reference 4" role="doc-backlink">↩</a></li></ol></section>
+<p>Lastly, I want to give you a sense of how fast progress on this task has been. If we graph the performance of each model against its release date and fit a trend, we can see performance improving exponentially (at least so far). If I just look at the 7 models that set a new high score, the best score roughly doubles every 74 days. If you naively extrapolate that out, they'd beat my score in January 2027 and finish all 158 jumps in March.</p>
+
+{% include rjbench/release-trend.html %}
+</section>
 
 <div id="tip" class="tip" role="status" aria-live="polite" hidden></div>
 </div>
