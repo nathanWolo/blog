@@ -139,4 +139,3 @@ th[aria-sort="descending"] .sort-column::after { content:"↓"; opacity:1; }
 .race-ctl output {min-width:4.6rem;font-variant-numeric:tabular-nums}
 .race-ctl button {font:inherit;color:var(--ink);background:var(--plane);border:1px solid var(--rule);border-radius:4px;padding:.3rem .65rem;cursor:pointer}
 #race .legend svg.key {width:22px;height:8px}
-.rjbench iframe.serenity {display:block;width:100%;aspect-ratio:16/9;border:0}
