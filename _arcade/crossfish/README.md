@@ -4,7 +4,7 @@ The site owner's Ultimate Tic-Tac-Toe engine "crossfish" (alpha-beta search with
 CodinGame) as a standalone WebAssembly module, so a visitor can play it in the browser (in a Web Worker).
 
 The engine is upstream, unmodified: <https://github.com/nathanWolo/crossfish>, file `cpp_impl/codingame_nnue.cpp`,
-verified against commit `219f0f8`. Nothing of upstream is copied here: `wasm_api.cpp` `#include`s it from a
+verified against commit `4e652c7`. Nothing of upstream is copied here: `wasm_api.cpp` `#include`s it from a
 checkout given at build time (its `main` is renamed with `#define main`). `wasm_api.cpp` adds one static game, one
 heap engine and a C ABI; `cf_stdlib_shim.hpp` is the only other file (see "Shim" below).
 
@@ -17,7 +17,7 @@ Inside WSL / Linux with Emscripten (tested: emsdk 7.0.1):
 
 ```bash
 cd _arcade/crossfish
-git clone https://github.com/nathanWolo/crossfish /root/crossfish && git -C /root/crossfish checkout 219f0f8
+git clone https://github.com/nathanWolo/crossfish /root/crossfish && git -C /root/crossfish checkout 4e652c7
 ./build.sh /root/crossfish        # or CROSSFISH_DIR=/root/crossfish ./build.sh
 # -> ../../assets/wasm/crossfish.wasm  (about 250 KB)
 ```

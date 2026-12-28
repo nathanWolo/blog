@@ -7,7 +7,7 @@
 # Env: EMSDK (default /opt/emsdk), CF_BUILD_DIR (default $HOME/crossfish-build; keep it out of the
 # cloud-synced website folder).
 set -euo pipefail
-PINNED=219f0f8      # upstream commit this build was verified against (see README.md)
+PINNED=4e652c7      # upstream commit this build was verified against (see README.md)
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SRC="${CROSSFISH_DIR:-}"; ANY=0; TEST=0
 for a in "$@"; do
